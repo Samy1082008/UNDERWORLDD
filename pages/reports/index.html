@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ADMIN REPORTS | UNDERWORLD</title>
+
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/sections.css">
+
+    <style>
+        .reports-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .reports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .reports-header h1 {
+            color: #d4af37;
+            margin: 0;
+        }
+
+        .reports-count {
+            color: #aaa;
+            margin-top: 8px;
+        }
+
+        .report-card {
+            background: #111;
+            border: 1px solid #292929;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .report-card h3 {
+            color: #d4af37;
+            margin-top: 0;
+        }
+
+        .report-meta {
+            color: #999;
+            font-size: 13px;
+            margin-bottom: 15px;
+            line-height: 2;
+        }
+
+        .report-details {
+            color: #eee;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .report-status {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: #292929;
+            color: #e0c15a;
+            font-size: 12px;
+        }
+
+        .reports-message {
+            text-align: center;
+            color: #aaa;
+            padding: 35px 10px;
+        }
+
+        .reports-button {
+            padding: 10px 18px;
+            border: 1px solid #b8942e;
+            background: #171717;
+            color: #e0c15a;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .reports-button:hover {
+            background: #29230f;
+        }
+
+        .report-actions {
+            display: flex;
+            justify-content: flex-start;
+            margin-top: 18px;
+        }
+
+        .delete-report-button {
+            padding: 9px 18px;
+            border: 1px solid #8b2929;
+            background: #291111;
+            color: #ff7777;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .delete-report-button:hover {
+            background: #501818;
+            border-color: #ff4444;
+        }
+
+        .delete-report-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .report-message {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #aaa;
+        }
+    </style>
+</head>
+
+<body style="visibility:hidden;">
+
+    <main class="reports-container">
+
+        <div class="reports-header">
+            <div>
+                <h1>ADMIN REPORTS</h1>
+                <p class="reports-count" id="reportsCount">
+                    جاري تحميل البلاغات...
+                </p>
+            </div>
+
+            <button class="reports-button" id="refreshReports">
+                تحديث البلاغات
+            </button>
+        </div>
+
+        <div id="reportsList">
+            <div class="reports-message">
+                جاري تحميل البيانات...
+            </div>
+        </div>
+
+    </main>
+
+    <script type="module">
+        import { watchAuth } from "../../js/auth.js";
+
+        import {
+            isAdmin,
+            getAdminReports,
+            deleteAdminReport
+        } from "../../js/database.js";
+
+        const reportsList = document.getElementById("reportsList");
+        const reportsCount = document.getElementById("reportsCount");
+        const refreshButton = document.getElementById("refreshReports");
+
+        let currentUser = null;
+        let loading = false;
+
+        function showMessage(message) {
+            reportsList.innerHTML = "";
+
+            const element = document.createElement("div");
+            element.className = "reports-message";
+            element.textContent = message;
+
+            reportsList.appendChild(element);
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp || typeof timestamp.toDate !== "function") {
+                return "غير معروف";
+            }
+
+            return timestamp.toDate().toLocaleString("ar-JO");
+        }
+
+        function createReportCard(report) {
+            const card = document.createElement("article");
+            card.className = "report-card";
+
+            const title = document.createElement("h3");
+            title.textContent = report.subject || "بلاغ بدون عنوان";
+
+            const meta = document.createElement("div");
+            meta.className = "report-meta";
+
+            const username = document.createElement("div");
+            username.textContent = "العضو: " + (report.username || "غير معروف");
+
+            const date = document.createElement("div");
+            date.textContent = "التاريخ: " + formatDate(report.createdAt);
+
+            const userId = document.createElement("div");
+            userId.textContent = "UID: " + (report.userId || "غير معروف");
+
+            meta.append(username, date, userId);
+
+            const details = document.createElement("div");
+            details.className = "report-details";
+            details.textContent = report.details || "لا توجد تفاصيل.";
+
+            const status = document.createElement("span");
+            status.className = "report-status";
+            status.textContent = "الحالة: " + (report.status || "غير محددة");
+
+            const actions = document.createElement("div");
+            actions.className = "report-actions";
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-report-button";
+            deleteButton.textContent = "حذف البلاغ";
+
+            const message = document.createElement("div");
+            message.className = "report-message";
+
+            deleteButton.addEventListener("click", async () => {
+
+                const confirmed = confirm(
+                    "هل أنت متأكد من حذف هذا البلاغ نهائياً؟"
+                );
+
+                if (!confirmed) return;
+
+                deleteButton.disabled = true;
+                deleteButton.textContent = "جاري الحذف...";
+
+                try {
+                    await deleteAdminReport(
+                        currentUser.uid,
+                        report.id
+                    );
+
+                    card.remove();
+
+                    const remaining =
+                        reportsList.querySelectorAll(".report-card").length;
+
+                    reportsCount.textContent =
+                        "عدد البلاغات: " + remaining;
+
+                    if (remaining === 0) {
+                        showMessage("تم حذف آخر بلاغ. لا توجد بلاغات حالياً.");
+                    }
+
+                } catch (error) {
+                    console.error(error);
+
+                    deleteButton.disabled = false;
+                    deleteButton.textContent = "حذف البلاغ";
+
+                    message.textContent =
+                        "فشل حذف البلاغ. حاول مرة ثانية.";
+                }
+            });
+
+            actions.appendChild(deleteButton);
+
+            card.append(
+                title,
+                meta,
+                details,
+                status,
+                actions,
+                message
+            );
+
+            return card;
+        }
+
+        async function loadReports() {
+            if (!currentUser || loading) return;
+
+            loading = true;
+            refreshButton.disabled = true;
+
+            showMessage("جاري تحميل البلاغات...");
+            reportsCount.textContent = "جاري تحميل البلاغات...";
+
+            try {
+                const admin = await isAdmin(currentUser.uid);
+
+                if (!admin) {
+                    reportsCount.textContent = "";
+                    showMessage("ليس لديك صلاحية الوصول لهذه الصفحة.");
+                    return;
+                }
+
+                const reports = await getAdminReports(currentUser.uid);
+
+                reportsCount.textContent =
+                    "عدد البلاغات: " + reports.length;
+
+                if (!reports.length) {
+                    showMessage("لا توجد بلاغات حالياً.");
+                    return;
+                }
+
+                reportsList.innerHTML = "";
+
+                reports.forEach(report => {
+                    reportsList.appendChild(createReportCard(report));
+                });
+
+            } catch (error) {
+                console.error(error);
+
+                reportsCount.textContent = "";
+                showMessage("حدث خطأ أثناء تحميل البلاغات.");
+
+            } finally {
+                loading = false;
+                refreshButton.disabled = false;
+            }
+        }
+
+        watchAuth(async (user) => {
+            if (!user) {
+                window.location.href = "../../login.html";
+                return;
+            }
+
+            currentUser = user;
+
+            try {
+                const admin = await isAdmin(user.uid);
+
+                if (!admin) {
+                    window.location.href = "../../dashboard.html";
+                    return;
+                }
+
+                document.body.style.visibility = "visible";
+                await loadReports();
+
+            } catch (error) {
+                console.error(error);
+                window.location.href = "../../dashboard.html";
+            }
+        });
+
+        refreshButton.addEventListener("click", loadReports);
+    </script>
+
+</body>
+</html>

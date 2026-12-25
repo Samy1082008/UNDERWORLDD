@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORGANIZATIONS | UNDERWORLD</title>
+
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/sections.css">
+</head>
+
+<body>
+
+    <main class="section-page">
+
+        <header class="section-header">
+            <div>
+                <span class="section-tag">UNDERWORLD DIRECTORY</span>
+                <h1>ORGANIZATIONS</h1>
+                <p>دليل المنظمات والجهات داخل THE LEGEND ROLEPLAY</p>
+            </div>
+
+            <a class="section-back" href="../../dashboard.html">
+                العودة للرئيسية
+            </a>
+        </header>
+
+        <section class="section-container">
+
+            <div class="section-toolbar">
+                <h2>المنظمات المسجلة</h2>
+                <input
+                    type="search"
+                    id="orgSearch"
+                    placeholder="ابحث عن منظمة..."
+                >
+            </div>
+
+            <div class="section-grid" id="orgGrid">
+
+                <article class="section-item">
+                    <span class="section-tag">REGISTERED</span>
+                    <h3>THE FAMILIA</h3>
+                    <p>منظمة مسجلة ضمن عالم الرول بلاي.</p>
+                    <strong>الحالة: نشطة</strong>
+                </article>
+
+                <article class="section-item">
+                    <span class="section-tag">REGISTERED</span>
+                    <h3>THE BLOODS</h3>
+                    <p>مجموعة مسجلة ضمن عالم الرول بلاي.</p>
+                    <strong>الحالة: نشطة</strong>
+                </article>
+
+                <article class="section-item">
+                    <span class="section-tag">REGISTERED</span>
+                    <h3>LOST MC</h3>
+                    <p>مجموعة مسجلة ضمن عالم الرول بلاي.</p>
+                    <strong>الحالة: غير محددة</strong>
+                </article>
+
+            </div>
+
+            <p class="section-note">
+                البيانات المعروضة تجريبية ويمكن تعديلها لاحقاً.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script>
+        const search = document.getElementById("orgSearch");
+        const items = document.querySelectorAll(".section-item");
+
+        search.addEventListener("input", function () {
+            const value = this.value.toLowerCase();
+
+            items.forEach(item => {
+                item.style.display =
+                    item.innerText.toLowerCase().includes(value)
+                    ? "block"
+                    : "none";
+            });
+        });
+    </script>
+
+    <!-- حماية واجهة الصفحة -->
+    <script type="module" src="../../js/protect.js"></script>
+
+</body>
+</html>

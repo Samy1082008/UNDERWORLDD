@@ -1,0 +1,664 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PRIVATE ORDERS | UNDERWORLD</title>
+
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/sections.css">
+
+    <style>
+        .orders-panel {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 25px;
+            background: #111;
+            border: 1px solid #492020;
+            border-radius: 10px;
+        }
+
+        .orders-info {
+            color: #aaa;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .orders-lock {
+            color: #c44;
+            margin-top: 15px;
+        }
+
+        .orders-empty {
+            padding: 35px 15px;
+            text-align: center;
+            color: #999;
+        }
+
+        .orders-list {
+            display: grid;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .order-card {
+            background: #191919;
+            border: 1px solid #442020;
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .order-card.report-card {
+            border-color: #9b7437;
+            background: #1b1812;
+        }
+
+        .order-card h3 {
+            margin-top: 0;
+            color: #e4c17a;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .order-status {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 6px 12px;
+            border-radius: 5px;
+            background: #302616;
+            color: #e4c17a;
+            font-size: 12px;
+        }
+
+        .report-badge {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 7px 12px;
+            border-radius: 5px;
+            background: #3a2b13;
+            color: #f0c36b;
+            font-size: 12px;
+        }
+
+        .normal-badge {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 7px 12px;
+            border-radius: 5px;
+            background: #183021;
+            color: #75d69a;
+            font-size: 12px;
+        }
+
+        .report-content {
+            margin-top: 18px;
+            padding: 15px;
+            background: #111;
+            border: 1px solid #514124;
+            border-radius: 7px;
+        }
+
+        .report-content h4 {
+            color: #e4c17a;
+            margin: 0 0 12px;
+        }
+
+        .report-subject {
+            color: #eee;
+            margin-bottom: 12px;
+        }
+
+        .report-details {
+            color: #bbb;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .orders-refresh {
+            padding: 10px 18px;
+            margin-top: 15px;
+            border: 1px solid #8b2525;
+            background: #180d0d;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .orders-error {
+            color: #e66;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .order-actions {
+            margin-top: 18px;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .delete-order {
+            padding: 10px 18px;
+            background: #351010;
+            color: #ff7777;
+            border: 1px solid #a52b2b;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .delete-order:hover {
+            background: #581818;
+            border-color: #ff4444;
+        }
+
+        .delete-order:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .delete-error {
+            color: #ff7777;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .orders-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            padding: 12px 18px;
+            background: #191919;
+            border: 1px solid #444;
+            border-radius: 7px;
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .summary-item strong {
+            color: #e4c17a;
+        }
+    </style>
+</head>
+
+<body style="visibility:hidden;">
+
+    <main class="section-page">
+
+        <header class="section-header">
+            <div>
+                <span class="section-tag">VIREX PRIVATE ACCESS</span>
+                <h1>PRIVATE ORDERS</h1>
+                <p>مركز الطلبات والبلاغات الخاصة</p>
+            </div>
+
+            <a class="section-back" href="../../dashboard.html">
+                العودة للرئيسية
+            </a>
+        </header>
+
+        <section class="section-container">
+
+            <div class="orders-panel">
+
+                <h2>مركز الإدارة</h2>
+
+                <p class="orders-info">
+                    قناة خاصة بحساب VIREX.
+                </p>
+
+                <p class="orders-lock">PRIVATE CHANNEL</p>
+
+                <div class="orders-summary">
+                    <div class="summary-item">
+                        الطلبات: <strong id="normalCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        البلاغات: <strong id="reportCount">0</strong>
+                    </div>
+                </div>
+
+                <button class="orders-refresh" id="refreshOrders">
+                    تحديث الطلبات والبلاغات
+                </button>
+
+                <div id="ordersContent" class="orders-empty">
+                    جارٍ التحقق من الصلاحيات...
+                </div>
+
+                <div id="ordersList" class="orders-list"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script type="module">
+
+        import { watchAuth } from "../../js/auth.js";
+
+        import {
+            isAdmin,
+            getPrivateOrders,
+            deletePrivateOrder
+        } from "../../js/database.js";
+
+
+        const content = document.getElementById("ordersContent");
+        const list = document.getElementById("ordersList");
+        const refreshButton = document.getElementById("refreshOrders");
+
+        const normalCount = document.getElementById("normalCount");
+        const reportCount = document.getElementById("reportCount");
+
+        let currentUser = null;
+        let pageReady = false;
+        let loading = false;
+
+
+        // رسائل الأخطاء
+
+        function showError(message) {
+            content.className = "orders-error";
+            content.textContent = message;
+            list.innerHTML = "";
+
+            normalCount.textContent = "0";
+            reportCount.textContent = "0";
+        }
+
+
+        // تنسيق التاريخ
+
+        function formatDate(timestamp) {
+            if (!timestamp || !timestamp.toDate) {
+                return "غير محدد";
+            }
+
+            return timestamp.toDate().toLocaleString("ar-JO");
+        }
+
+
+        // إنشاء حقل
+
+        function createField(label, value) {
+            const field = document.createElement("div");
+
+            field.textContent =
+                `${label}: ${value ?? "غير محدد"}`;
+
+            return field;
+        }
+
+
+        // حذف الطلب أو البلاغ
+
+        async function handleDelete(order, card, button, errorElement) {
+
+            const type = order.reportType === "unavailable_item_report"
+                ? "بلاغ"
+                : "طلب";
+
+            const confirmed = confirm(
+                `هل أنت متأكد من حذف ${type} العضو ${order.username} نهائياً؟`
+            );
+
+            if (!confirmed) return;
+
+            button.disabled = true;
+            button.textContent = "جاري الحذف...";
+            errorElement.textContent = "";
+
+            try {
+
+                await deletePrivateOrder(
+                    currentUser.uid,
+                    order.id
+                );
+
+                card.remove();
+
+                await loadOrders();
+
+            } catch (error) {
+
+                console.error(error);
+
+                button.disabled = false;
+                button.textContent = "حذف";
+
+                errorElement.textContent =
+                    "فشل الحذف. حاول مرة ثانية.";
+
+            }
+        }
+
+
+        // إنشاء بطاقة الطلب أو البلاغ
+
+        function createOrderCard(order) {
+
+            const isReport =
+                order.reportType === "unavailable_item_report";
+
+            const card = document.createElement("article");
+
+            card.className = isReport
+                ? "order-card report-card"
+                : "order-card";
+
+
+            // نوع البطاقة
+
+            const badge = document.createElement("span");
+
+            badge.className = isReport
+                ? "report-badge"
+                : "normal-badge";
+
+            badge.textContent = isReport
+                ? "بلاغ إداري عن عنصر غير متاح"
+                : "طلب متجر عادي";
+
+
+            // العنوان
+
+            const title = document.createElement("h3");
+
+            title.textContent = isReport
+                ? "بلاغ إداري جديد"
+                : "طلب متجر جديد";
+
+
+            // البيانات الأساسية
+
+            const details = document.createElement("div");
+
+            details.className = "order-details";
+
+            const fields = [
+                ["رقم العضو", order.username],
+                ["العنصر", order.itemName],
+                ["الكمية", order.quantity],
+                ["السعر الإجمالي", `${order.totalPrice ?? 0}$`],
+                ["تاريخ الإرسال", formatDate(order.createdAt)]
+            ];
+
+            fields.forEach(([label, value]) => {
+                details.appendChild(
+                    createField(label, value)
+                );
+            });
+
+
+            // تفاصيل البلاغ
+
+            let reportContent = null;
+
+            if (isReport) {
+
+                reportContent = document.createElement("div");
+
+                reportContent.className = "report-content";
+
+                const reportTitle = document.createElement("h4");
+
+                reportTitle.textContent = "تفاصيل البلاغ";
+
+                const subject = document.createElement("div");
+
+                subject.className = "report-subject";
+
+                subject.textContent =
+                    `موضوع البلاغ: ${order.subject || "غير محدد"}`;
+
+                const reportDetails = document.createElement("div");
+
+                reportDetails.className = "report-details";
+
+                reportDetails.textContent =
+                    order.details || "لا توجد تفاصيل إضافية.";
+
+                reportContent.append(
+                    reportTitle,
+                    subject,
+                    reportDetails
+                );
+            }
+
+
+            // الحالة
+
+            const status = document.createElement("span");
+
+            status.className = "order-status";
+
+            status.textContent = isReport
+                ? "الحالة: بلاغ جديد"
+                : `الحالة: ${order.status || "غير محدد"}`;
+
+
+            // زر الحذف
+
+            const actions = document.createElement("div");
+
+            actions.className = "order-actions";
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.className = "delete-order";
+
+            deleteButton.textContent = isReport
+                ? "حذف البلاغ"
+                : "حذف الطلب";
+
+            const errorElement = document.createElement("div");
+
+            errorElement.className = "delete-error";
+
+            deleteButton.addEventListener("click", () => {
+
+                handleDelete(
+                    order,
+                    card,
+                    deleteButton,
+                    errorElement
+                );
+
+            });
+
+            actions.appendChild(deleteButton);
+
+
+            // تجميع البطاقة
+
+            card.append(
+                badge,
+                title,
+                details
+            );
+
+            if (reportContent) {
+                card.appendChild(reportContent);
+            }
+
+            card.append(
+                status,
+                actions,
+                errorElement
+            );
+
+            return card;
+        }
+
+
+        // عرض الطلبات والبلاغات
+
+        function renderOrders(orders) {
+
+            list.innerHTML = "";
+
+            const reports = orders.filter(order =>
+                order.reportType === "unavailable_item_report"
+            );
+
+            const normalOrders = orders.filter(order =>
+                order.reportType !== "unavailable_item_report"
+            );
+
+            normalCount.textContent = normalOrders.length;
+            reportCount.textContent = reports.length;
+
+
+            if (!orders.length) {
+
+                content.className = "orders-empty";
+
+                content.textContent =
+                    "لا توجد طلبات أو بلاغات حالياً.";
+
+                return;
+            }
+
+
+            content.className = "";
+
+            content.textContent =
+                `الإجمالي: ${orders.length} | الطلبات: ${normalOrders.length} | البلاغات: ${reports.length}`;
+
+
+            orders.forEach(order => {
+
+                list.appendChild(
+                    createOrderCard(order)
+                );
+
+            });
+
+        }
+
+
+        // تحميل البيانات
+
+        async function loadOrders() {
+
+            if (!currentUser || !pageReady || loading) return;
+
+            loading = true;
+
+            refreshButton.disabled = true;
+
+            content.className = "orders-empty";
+
+            content.textContent = "جارٍ تحميل الطلبات والبلاغات...";
+
+            list.innerHTML = "";
+
+
+            try {
+
+                const admin = await isAdmin(currentUser.uid);
+
+                if (!admin) {
+
+                    showError(
+                        "ليس لديك صلاحية الدخول إلى هذه الصفحة."
+                    );
+
+                    return;
+                }
+
+
+                const orders = await getPrivateOrders(
+                    currentUser.uid
+                );
+
+                renderOrders(orders);
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                showError(
+                    "تعذر تحميل البيانات. تحقق من اتصال Firebase."
+                );
+
+            } finally {
+
+                loading = false;
+
+                refreshButton.disabled = false;
+
+            }
+
+        }
+
+
+        // تحديث الصفحة
+
+        refreshButton.addEventListener("click", loadOrders);
+
+
+        // التحقق من الحساب
+
+        watchAuth(async user => {
+
+            if (!user) {
+
+                window.location.href = "../../login.html";
+
+                return;
+            }
+
+            currentUser = user;
+
+
+            try {
+
+                const admin = await isAdmin(user.uid);
+
+                if (!admin) {
+
+                    window.location.href = "../../dashboard.html";
+
+                    return;
+                }
+
+
+                pageReady = true;
+
+                document.body.style.visibility = "visible";
+
+                await loadOrders();
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                window.location.href = "../../dashboard.html";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

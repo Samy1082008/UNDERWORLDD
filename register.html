@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>UNDERWORLD | Registration</title>
+
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/login.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="login-background"></div>
+
+    <main class="login-container">
+
+        <header class="login-logo">
+            <h1>UNDER<span>WORLD</span></h1>
+            <p>THE LEGEND ROLEPLAY</p>
+        </header>
+
+        <div class="login-status">
+            OPEN REGISTRATION
+        </div>
+
+        <form class="login-form" id="registerForm">
+
+            <div class="form-group">
+                <label for="username">USERNAME</label>
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Choose username"
+                    minlength="3"
+                    maxlength="20"
+                    pattern="[a-zA-Z0-9_.-]+"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">PASSWORD</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create password"
+                    minlength="6"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">CONFIRM PASSWORD</label>
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Repeat password"
+                    minlength="6"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-button" id="registerButton">
+                CREATE ACCOUNT
+            </button>
+
+            <p id="registerMessage"></p>
+
+        </form>
+
+        <footer class="login-footer">
+            <p>WELCOME TO UNDERWORLD NETWORK</p>
+            <p>UNDERWORLD NETWORK © 2026</p>
+            <a href="login.html">RETURN TO LOGIN</a>
+        </footer>
+
+    </main>
+
+    <script type="module">
+        import { register } from "./js/auth.js";
+
+        const form = document.getElementById("registerForm");
+        const message = document.getElementById("registerMessage");
+        const button = document.getElementById("registerButton");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(username)) {
+                message.textContent = "Invalid username.";
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                message.textContent = "Passwords do not match.";
+                return;
+            }
+
+            button.disabled = true;
+            message.textContent = "Creating account...";
+
+            try {
+                await register(username, password);
+
+                message.textContent = "Account created successfully!";
+
+                setTimeout(() => {
+                    window.location.replace("dashboard.html");
+                }, 1000);
+
+            } catch (error) {
+                console.error(error);
+
+                if (error.code === "auth/email-already-in-use") {
+                    message.textContent = "Username already exists.";
+                } else if (error.code === "auth/weak-password") {
+                    message.textContent = "Password is too weak.";
+                } else if (error.code === "auth/invalid-email") {
+                    message.textContent = "Invalid username.";
+                } else {
+                    message.textContent = "Registration failed. Please try again.";
+                }
+
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+
+</body>
+</html>

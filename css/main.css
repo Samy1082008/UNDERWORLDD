@@ -1,0 +1,158 @@
+
+/* =================================
+   UNDERWORLD - MAIN DESIGN SYSTEM
+   ================================= */
+
+:root {
+    --bg-main: #08090B;
+    --bg-secondary: #0D0F12;
+    --bg-card: #111317;
+    --bg-hover: #191C21;
+
+    --red-main: #8B1018;
+    --red-light: #B51E29;
+    --red-dark: #510910;
+
+    --text-main: #E6E6E6;
+    --text-muted: #858990;
+
+    --border-color: #25282E;
+
+    --font-main: 'Inter', 'Cairo', Arial, sans-serif;
+
+    --transition: 0.25s ease;
+}
+
+/* RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* SELECTION */
+
+::selection {
+    background: var(--red-main);
+    color: white;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+    width: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--red-main);
+    border-radius: 10px;
+}
+
+/* LINKS */
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* BUTTONS */
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    transition: var(--transition);
+}
+
+/* INPUTS */
+
+input,
+textarea,
+select {
+    font-family: inherit;
+    color: var(--text-main);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    outline: none;
+    transition: var(--transition);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--red-main);
+}
+
+/* COMMON CONTAINER */
+
+.container {
+    width: min(1200px, 92%);
+    margin: auto;
+}
+
+/* CARDS */
+
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    transition: var(--transition);
+}
+
+.card:hover {
+    border-color: var(--red-main);
+}
+
+/* STATUS */
+
+.status-online {
+    color: #4CAF50;
+}
+
+.status-offline {
+    color: #858990;
+}
+
+/* ANIMATIONS */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .container {
+        width: 94%;
+    }
+}

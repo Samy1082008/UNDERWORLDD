@@ -1,0 +1,1123 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ADMIN CONTROL | UNDERWORLD</title>
+
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/sections.css">
+
+    <style>
+        .admin-panel {
+            margin-top: 30px;
+            padding: 25px;
+            background: #101010;
+            border: 1px solid #292929;
+            border-radius: 12px;
+        }
+
+        .admin-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .admin-search {
+            width: 100%;
+            max-width: 350px;
+            padding: 13px 16px;
+            background: #080808;
+            color: white;
+            border: 1px solid #333;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .admin-search:focus {
+            border-color: #8b1018;
+        }
+
+        .member-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .member-table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        .member-table th,
+        .member-table td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #292929;
+            font-size: 13px;
+        }
+
+        .member-table th {
+            color: #999;
+            background: #151515;
+            font-weight: 700;
+        }
+
+        .member-table td {
+            color: #ddd;
+        }
+
+        .member-role {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #292929;
+            border-radius: 5px;
+            font-size: 11px;
+        }
+
+        .member-role.admin {
+            background: #481016;
+            color: #ff9da4;
+        }
+
+        .member-status {
+            color: #75c98b;
+            font-weight: 700;
+        }
+
+        .member-status.suspended {
+            color: #ff626c;
+            font-weight: 700;
+        }
+
+        .admin-message {
+            padding: 20px;
+            text-align: center;
+            color: #999;
+        }
+
+        .admin-count {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .member-uid {
+            direction: ltr;
+            text-align: right;
+            font-family: monospace;
+        }
+
+        .member-name {
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: #eee;
+            font: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .member-name:hover {
+            color: #ff626c;
+        }
+
+        /* MEMBER MODAL */
+
+        .member-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .member-modal.active {
+            display: flex;
+        }
+
+        .member-modal-content {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 30px;
+            background: #101010;
+            border: 1px solid #3b2426;
+            border-radius: 12px;
+            box-shadow: 0 15px 60px rgba(0, 0, 0, 0.7);
+            animation: modalAppear 0.2s ease;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .member-modal-content h2 {
+            color: white;
+            margin: 12px 0 25px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 35px;
+            height: 35px;
+            background: #252525;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 6px;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            background: #68151c;
+        }
+
+        .member-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 15px 0;
+            border-bottom: 1px solid #292929;
+        }
+
+        .member-detail span {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .member-detail strong {
+            color: white;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-uid {
+            direction: ltr;
+            text-align: right;
+            font-family: monospace;
+        }
+
+        .detail-admin {
+            color: #ff858d !important;
+        }
+
+        .detail-active {
+            color: #75c98b !important;
+        }
+
+        .detail-suspended {
+            color: #ff626c !important;
+        }
+
+        /* ACCOUNT ACTIONS */
+
+        .account-actions {
+            margin-top: 25px;
+        }
+
+        .account-action-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .suspend-button {
+            background: #841c25;
+        }
+
+        .suspend-button:hover {
+            background: #ad2632;
+        }
+
+        .reactivate-button {
+            background: #17643a;
+        }
+
+        .reactivate-button:hover {
+            background: #21874e;
+        }
+
+        .account-action-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-message {
+            min-height: 20px;
+            margin-top: 12px;
+            text-align: center;
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .action-message.success {
+            color: #75c98b;
+        }
+
+        .action-message.error {
+            color: #ff626c;
+        }
+
+        /* ADMIN LOGS */
+
+        .log-action {
+            display: inline-block;
+            padding: 6px 10px;
+            background: #292929;
+            color: #ddd;
+            border-radius: 5px;
+            font-size: 11px;
+            direction: ltr;
+        }
+
+        .log-admin {
+            color: #ff858d;
+            font-weight: 700;
+        }
+
+        .log-date {
+            white-space: nowrap;
+            color: #aaa;
+        }
+
+        @media (max-width: 600px) {
+            .admin-panel {
+                padding: 15px;
+            }
+
+            .admin-panel-header {
+                align-items: stretch;
+            }
+
+            .admin-search {
+                max-width: 100%;
+            }
+
+            .member-modal-content {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body style="visibility:hidden;">
+
+    <main class="section-page">
+
+        <header class="section-header">
+            <div>
+                <span class="section-tag">RESTRICTED AREA</span>
+                <h1>ADMIN CONTROL</h1>
+                <p>لوحة إدارة شبكة UNDERWORLD</p>
+            </div>
+
+            <a class="section-back" href="../../dashboard.html">
+                العودة للرئيسية
+            </a>
+        </header>
+
+        <section class="section-container">
+
+            <div class="section-toolbar">
+                <h2>مركز التحكم</h2>
+                <span class="section-tag">ADMIN ACCESS</span>
+            </div>
+
+            <div class="section-grid">
+
+                <article class="section-item">
+                    <span class="section-tag">ACCOUNTS</span>
+                    <h3>إدارة الحسابات</h3>
+                    <p>عرض الحسابات المسجلة.</p>
+                    <strong id="memberCount">--</strong>
+                </article>
+
+                <article class="section-item">
+                    <span class="section-tag">INVITATIONS</span>
+                    <h3>إدارة الدعوات</h3>
+                    <p>إعدادات نظام الدعوات.</p>
+                    <strong>OPEN REGISTRATION</strong>
+                </article>
+
+                <article class="section-item">
+                    <span class="section-tag">CONTENT</span>
+                    <h3>إدارة المحتوى</h3>
+                    <p>إضافة وتعديل الأخبار والعناصر التجريبية.</p>
+                    <strong>قريباً</strong>
+                </article>
+
+                <article class="section-item">
+                    <span class="section-tag">SYSTEM</span>
+                    <h3>حالة النظام</h3>
+                    <p>لوحة مراقبة شبكة UNDERWORLD.</p>
+                    <strong>ACTIVE</strong>
+                </article>
+
+            </div>
+
+            <!-- MEMBER MANAGEMENT -->
+
+            <section class="admin-panel">
+
+                <div class="admin-panel-header">
+
+                    <div>
+                        <span class="section-tag">MEMBER DATABASE</span>
+                        <h2>إدارة الأعضاء</h2>
+                        <p>جميع الحسابات المسجلة في الشبكة</p>
+                    </div>
+
+                    <div>
+                        <span>إجمالي الأعضاء</span>
+                        <div class="admin-count" id="totalMembers">--</div>
+                    </div>
+
+                </div>
+
+                <input
+                    type="search"
+                    id="memberSearch"
+                    class="admin-search"
+                    placeholder="ابحث باسم العضو أو UID..."
+                    autocomplete="off"
+                >
+
+                <div class="member-table-wrapper">
+
+                    <table class="member-table">
+
+                        <thead>
+                            <tr>
+                                <th>اسم المستخدم</th>
+                                <th>UID</th>
+                                <th>الرتبة</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="membersTable">
+                            <tr>
+                                <td colspan="4" class="admin-message">
+                                    جاري تحميل الأعضاء...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="membersMessage" class="admin-message"></p>
+
+            </section>
+
+            <!-- ADMIN LOGS -->
+
+            <section class="admin-panel">
+
+                <div class="admin-panel-header">
+
+                    <div>
+                        <span class="section-tag">SYSTEM RECORDS</span>
+                        <h2>سجل الإدارة</h2>
+                        <p>سجلات العمليات الإدارية المسجلة في النظام</p>
+                    </div>
+
+                    <div>
+                        <span>السجلات المعروضة</span>
+                        <div class="admin-count" id="logCount">--</div>
+                    </div>
+
+                </div>
+
+                <div class="member-table-wrapper">
+
+                    <table class="member-table">
+
+                        <thead>
+                            <tr>
+                                <th>العملية</th>
+                                <th>المسؤول</th>
+                                <th>التاريخ</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="logsTable">
+                            <tr>
+                                <td colspan="3" class="admin-message">
+                                    جاري تحميل السجلات...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="logsMessage" class="admin-message"></p>
+
+            </section>
+
+            <!-- MEMBER DETAILS MODAL -->
+
+            <div
+                id="memberModal"
+                class="member-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="modalTitle"
+            >
+
+                <div class="member-modal-content">
+
+                    <button
+                        id="closeMemberModal"
+                        class="modal-close"
+                        type="button"
+                        aria-label="إغلاق"
+                    >
+                        ×
+                    </button>
+
+                    <span class="section-tag">ACCOUNT DETAILS</span>
+
+                    <h2 id="modalTitle">تفاصيل العضو</h2>
+
+                    <div class="member-detail">
+                        <span>اسم المستخدم</span>
+                        <strong id="detailUsername">--</strong>
+                    </div>
+
+                    <div class="member-detail">
+                        <span>UID</span>
+                        <strong id="detailUID" class="detail-uid">--</strong>
+                    </div>
+
+                    <div class="member-detail">
+                        <span>الرتبة</span>
+                        <strong id="detailRole">--</strong>
+                    </div>
+
+                    <div class="member-detail">
+                        <span>الحالة</span>
+                        <strong id="detailStatus">--</strong>
+                    </div>
+
+                    <div class="member-detail">
+                        <span>تاريخ التسجيل</span>
+                        <strong id="detailCreatedAt">--</strong>
+                    </div>
+
+                    <!-- ACCOUNT SUSPENSION -->
+
+                    <div class="account-actions" id="accountActions" hidden>
+
+                        <button
+                            id="accountStatusButton"
+                            class="account-action-button"
+                            type="button"
+                        >
+                            SUSPEND ACCOUNT
+                        </button>
+
+                        <p
+                            id="actionMessage"
+                            class="action-message"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <p class="section-note">
+                مرحباً بك في مركز إدارة UNDERWORLD.
+                هذه الواجهة مخصصة للمسؤولين فقط.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script type="module">
+
+        import { auth } from "../../js/auth.js";
+
+        import {
+            getUserData,
+            getAllMembers,
+            getAdminLogs,
+            setMemberStatus
+        } from "../../js/database.js";
+
+        import {
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+        const membersTable = document.getElementById("membersTable");
+        const memberSearch = document.getElementById("memberSearch");
+        const membersMessage = document.getElementById("membersMessage");
+
+        const memberCount = document.getElementById("memberCount");
+        const totalMembers = document.getElementById("totalMembers");
+
+        const logsTable = document.getElementById("logsTable");
+        const logsMessage = document.getElementById("logsMessage");
+        const logCount = document.getElementById("logCount");
+
+        const memberModal = document.getElementById("memberModal");
+        const closeMemberModal = document.getElementById("closeMemberModal");
+
+        const detailUsername = document.getElementById("detailUsername");
+        const detailUID = document.getElementById("detailUID");
+        const detailRole = document.getElementById("detailRole");
+        const detailStatus = document.getElementById("detailStatus");
+        const detailCreatedAt = document.getElementById("detailCreatedAt");
+
+        const accountActions = document.getElementById("accountActions");
+        const accountStatusButton = document.getElementById("accountStatusButton");
+        const actionMessage = document.getElementById("actionMessage");
+
+        let allMembers = [];
+        let currentAdmin = null;
+        let selectedMember = null;
+        let isUpdatingStatus = false;
+
+        // FORMAT DATE
+
+        function formatDate(timestamp) {
+
+            if (!timestamp) {
+                return "غير متوفر";
+            }
+
+            const date = timestamp.toDate
+                ? timestamp.toDate()
+                : new Date(timestamp);
+
+            if (Number.isNaN(date.getTime())) {
+                return "غير متوفر";
+            }
+
+            return new Intl.DateTimeFormat("ar-JO", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                timeZone: "Asia/Amman"
+            }).format(date);
+
+        }
+
+        // ACTION MESSAGE
+
+        function showActionMessage(message, type = "") {
+
+            actionMessage.textContent = message;
+            actionMessage.className = "action-message";
+
+            if (type) {
+                actionMessage.classList.add(type);
+            }
+
+        }
+
+        // UPDATE MEMBER DETAILS
+
+        function updateMemberDetails(member) {
+
+            selectedMember = member;
+
+            detailUsername.textContent = member.username || "UNKNOWN";
+
+            detailUID.textContent = member.uid || member.id || "UNKNOWN";
+
+            detailRole.textContent =
+                member.role === "admin" ? "ADMINISTRATOR" : "MEMBER";
+
+            detailRole.className =
+                member.role === "admin" ? "detail-admin" : "";
+
+            detailStatus.textContent = member.status || "UNKNOWN";
+
+            detailStatus.className = "";
+
+            if (member.status === "active") {
+                detailStatus.classList.add("detail-active");
+            } else if (member.status === "suspended") {
+                detailStatus.classList.add("detail-suspended");
+            }
+
+            detailCreatedAt.textContent = formatDate(member.createdAt);
+
+            // لا تعرض أزرار الإيقاف للأدمن أو للحساب الحالي
+
+            const isOwnAccount =
+                currentAdmin && member.id === currentAdmin.uid;
+
+            const canManage =
+                member.role === "member" &&
+                !isOwnAccount;
+
+            accountActions.hidden = !canManage;
+
+            accountStatusButton.disabled = false;
+
+            if (canManage) {
+
+                if (member.status === "active") {
+
+                    accountStatusButton.textContent = "SUSPEND ACCOUNT";
+                    accountStatusButton.className =
+                        "account-action-button suspend-button";
+
+                } else if (member.status === "suspended") {
+
+                    accountStatusButton.textContent = "REACTIVATE ACCOUNT";
+                    accountStatusButton.className =
+                        "account-action-button reactivate-button";
+
+                } else {
+
+                    accountActions.hidden = true;
+
+                }
+
+            }
+
+            showActionMessage("");
+
+        }
+
+        // OPEN MEMBER DETAILS
+
+        function openMemberDetails(member) {
+
+            updateMemberDetails(member);
+
+            memberModal.classList.add("active");
+
+        }
+
+        // CLOSE MODAL
+
+        function closeModal() {
+
+            if (isUpdatingStatus) {
+                return;
+            }
+
+            memberModal.classList.remove("active");
+            selectedMember = null;
+
+        }
+
+        closeMemberModal.addEventListener("click", closeModal);
+
+        memberModal.addEventListener("click", (event) => {
+
+            if (event.target === memberModal) {
+                closeModal();
+            }
+
+        });
+
+        document.addEventListener("keydown", (event) => {
+
+            if (event.key === "Escape") {
+                closeModal();
+            }
+
+        });
+
+        // RENDER MEMBERS
+
+        function renderMembers(members) {
+
+            membersTable.replaceChildren();
+
+            if (members.length === 0) {
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 4;
+                cell.className = "admin-message";
+                cell.textContent = "لم يتم العثور على أعضاء.";
+
+                row.appendChild(cell);
+                membersTable.appendChild(row);
+
+                return;
+            }
+
+            members.forEach((member) => {
+
+                const row = document.createElement("tr");
+
+                const usernameCell = document.createElement("td");
+                const usernameButton = document.createElement("button");
+
+                usernameButton.type = "button";
+                usernameButton.className = "member-name";
+                usernameButton.textContent = member.username || "UNKNOWN";
+
+                usernameButton.addEventListener("click", () => {
+                    openMemberDetails(member);
+                });
+
+                usernameCell.appendChild(usernameButton);
+
+                const uidCell = document.createElement("td");
+
+                uidCell.textContent = member.uid || member.id;
+                uidCell.className = "member-uid";
+
+                const roleCell = document.createElement("td");
+                const roleBadge = document.createElement("span");
+
+                roleBadge.className =
+                    member.role === "admin"
+                        ? "member-role admin"
+                        : "member-role";
+
+                roleBadge.textContent =
+                    member.role === "admin" ? "ADMIN" : "MEMBER";
+
+                roleCell.appendChild(roleBadge);
+
+                const statusCell = document.createElement("td");
+
+                statusCell.textContent = member.status || "UNKNOWN";
+
+                if (member.status === "active") {
+                    statusCell.className = "member-status";
+                } else if (member.status === "suspended") {
+                    statusCell.className = "member-status suspended";
+                }
+
+                row.append(
+                    usernameCell,
+                    uidCell,
+                    roleCell,
+                    statusCell
+                );
+
+                membersTable.appendChild(row);
+
+            });
+
+        }
+
+        // SEARCH MEMBERS
+
+        memberSearch.addEventListener("input", () => {
+
+            const query = memberSearch.value.trim().toLowerCase();
+
+            const filteredMembers = allMembers.filter((member) => {
+
+                const username = (member.username || "").toLowerCase();
+
+                const uid = (member.uid || member.id || "").toLowerCase();
+
+                return username.includes(query) || uid.includes(query);
+
+            });
+
+            renderMembers(filteredMembers);
+
+        });
+
+        // SUSPEND / REACTIVATE MEMBER
+
+        accountStatusButton.addEventListener("click", async () => {
+
+            if (!selectedMember || !currentAdmin || isUpdatingStatus) {
+                return;
+            }
+
+            const member = selectedMember;
+
+            // حماية إضافية داخل الواجهة
+
+            if (
+                member.role !== "member" ||
+                member.id === currentAdmin.uid
+            ) {
+
+                showActionMessage(
+                    "لا يمكنك تنفيذ هذا الإجراء على هذا الحساب.",
+                    "error"
+                );
+
+                return;
+            }
+
+            const newStatus =
+                member.status === "active" ? "suspended" : "active";
+
+            const actionText =
+                newStatus === "suspended"
+                    ? "إيقاف حساب"
+                    : "إعادة تفعيل حساب";
+
+            const confirmed = confirm(
+                `هل أنت متأكد من ${actionText} ${member.username}؟`
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+
+                isUpdatingStatus = true;
+
+                accountStatusButton.disabled = true;
+                accountStatusButton.textContent = "PLEASE WAIT...";
+
+                showActionMessage("جاري تنفيذ العملية...");
+
+                await setMemberStatus(member.id, newStatus);
+
+                // تحديث البيانات المحلية بعد نجاح Firestore
+
+                member.status = newStatus;
+
+                const memberIndex = allMembers.findIndex(
+                    (item) => item.id === member.id
+                );
+
+                if (memberIndex !== -1) {
+                    allMembers[memberIndex].status = newStatus;
+                }
+
+                // تحديث الجدول حسب البحث الحالي
+
+                const query = memberSearch.value.trim().toLowerCase();
+
+                const filteredMembers = allMembers.filter((item) => {
+
+                    const username = (item.username || "").toLowerCase();
+                    const uid = (item.uid || item.id || "").toLowerCase();
+
+                    return username.includes(query) || uid.includes(query);
+
+                });
+
+                renderMembers(filteredMembers);
+
+                // تحديث نافذة التفاصيل
+
+                updateMemberDetails(member);
+
+                showActionMessage(
+                    newStatus === "suspended"
+                        ? "تم إيقاف الحساب بنجاح."
+                        : "تمت إعادة تفعيل الحساب بنجاح.",
+                    "success"
+                );
+
+            } catch (error) {
+
+                console.error("Account status error:", error);
+
+                accountStatusButton.disabled = false;
+
+                accountStatusButton.textContent =
+                    member.status === "active"
+                        ? "SUSPEND ACCOUNT"
+                        : "REACTIVATE ACCOUNT";
+
+                showActionMessage(
+                    error.code === "permission-denied"
+                        ? "تم رفض العملية. تحقق من صلاحيات الأدمن وقواعد Firestore."
+                        : "تعذر تنفيذ العملية. حاول مرة أخرى.",
+                    "error"
+                );
+
+            } finally {
+
+                isUpdatingStatus = false;
+
+                accountStatusButton.disabled = false;
+
+            }
+
+        });
+
+        // RENDER ADMIN LOGS
+
+        function renderAdminLogs(logs) {
+
+            logsTable.replaceChildren();
+
+            logCount.textContent = logs.length;
+
+            if (logs.length === 0) {
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 3;
+                cell.className = "admin-message";
+                cell.textContent = "لا توجد سجلات إدارية حالياً.";
+
+                row.appendChild(cell);
+                logsTable.appendChild(row);
+
+                return;
+            }
+
+            logs.forEach((log) => {
+
+                const row = document.createElement("tr");
+
+                const actionCell = document.createElement("td");
+                const actionBadge = document.createElement("span");
+
+                actionBadge.className = "log-action";
+                actionBadge.textContent = log.action || "UNKNOWN";
+
+                actionCell.appendChild(actionBadge);
+
+                const adminCell = document.createElement("td");
+
+                adminCell.className = "log-admin";
+                adminCell.textContent = log.admin || "UNKNOWN";
+
+                const dateCell = document.createElement("td");
+
+                dateCell.className = "log-date";
+                dateCell.textContent = formatDate(log.createdAt);
+
+                row.append(
+                    actionCell,
+                    adminCell,
+                    dateCell
+                );
+
+                logsTable.appendChild(row);
+
+            });
+
+        }
+
+        // LOAD ADMIN LOGS
+
+        async function loadAdminLogs() {
+
+            try {
+
+                const logs = await getAdminLogs();
+
+                renderAdminLogs(logs);
+
+            } catch (error) {
+
+                console.error("Admin logs error:", error);
+
+                logCount.textContent = "--";
+
+                logsTable.replaceChildren();
+
+                logsMessage.textContent =
+                    "تعذر تحميل سجل الإدارة. تحقق من صلاحيات قاعدة البيانات.";
+
+            }
+
+        }
+
+        // AUTHENTICATION AND ADMIN CHECK
+
+        onAuthStateChanged(auth, async (user) => {
+
+            if (!user) {
+
+                window.location.replace("../../login.html");
+
+                return;
+            }
+
+            try {
+
+                const userData = await getUserData(user.uid);
+
+                if (
+                    !userData ||
+                    userData.role !== "admin" ||
+                    userData.status !== "active"
+                ) {
+
+                    window.location.replace("../../dashboard.html");
+
+                    return;
+                }
+
+                currentAdmin = user;
+
+                document.body.style.visibility = "visible";
+
+                allMembers = await getAllMembers();
+
+                memberCount.textContent = allMembers.length;
+
+                totalMembers.textContent = allMembers.length;
+
+                renderMembers(allMembers);
+
+                await loadAdminLogs();
+
+            } catch (error) {
+
+                console.error("Admin panel error:", error);
+
+                document.body.style.visibility = "visible";
+
+                membersTable.replaceChildren();
+
+                membersMessage.textContent =
+                    "تعذر تحميل الأعضاء. تحقق من اتصال قاعدة البيانات والصلاحيات.";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,236 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>UNDERWORLD | Dashboard</title>
+
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="dashboard-body">
+
+    <header class="topbar">
+
+        <div class="topbar-logo">
+            UNDER<span>WORLD</span>
+        </div>
+
+        <div class="topbar-user">
+            <span id="accountRole">LOADING...</span>
+            <strong id="memberUsername">LOADING...</strong>
+        </div>
+
+    </header>
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+
+            <p class="sidebar-title">MAIN MENU</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="dashboard.html" class="sidebar-link active">Dashboard</a>
+                <a href="pages/market/index.html" class="sidebar-link">Black Market</a>
+                <a href="pages/messages/index.html" class="sidebar-link">Messages</a>
+                <a href="pages/organizations/index.html" class="sidebar-link">Organizations</a>
+                <a href="pages/wanted/index.html" class="sidebar-link">Wanted Database</a>
+                <a href="pages/contracts/index.html" class="sidebar-link">Contracts</a>
+                <a href="pages/news/index.html" class="sidebar-link">Underground News</a>
+                <a href="pages/members/index.html" class="sidebar-link">Members Directory</a>
+
+            </nav>
+
+            <p class="sidebar-title">SYSTEM</p>
+
+            <nav class="sidebar-nav">
+
+                <a href="pages/admin/index.html"
+                   class="sidebar-link"
+                   id="adminSidebarLink"
+                   style="display:none;">
+                    Administration
+                </a>
+
+                <a href="pages/orders/index.html"
+                   class="sidebar-link"
+                   id="ordersSidebarLink"
+                   style="display:none;">
+                    PRIVATE ORDERS
+                </a>
+
+                <a href="#" class="sidebar-link" id="logoutButton">
+                    Logout
+                </a>
+
+            </nav>
+
+        </aside>
+
+        <main class="dashboard-content">
+
+            <section class="dashboard-heading">
+
+                <h1>NETWORK OVERVIEW</h1>
+
+                <p>
+                    Welcome to UNDERWORLD private network.
+                    Your access is currently in preview mode.
+                </p>
+
+            </section>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <h3>REGISTERED MEMBERS</h3>
+                    <strong id="registeredMembers">--</strong>
+                </div>
+
+                <div class="stat-card">
+                    <h3>ACTIVE ORGANIZATIONS</h3>
+                    <strong>PREVIEW</strong>
+                </div>
+
+                <div class="stat-card">
+                    <h3>NETWORK STATUS</h3>
+                    <strong style="color:#8B1018">ACTIVE</strong>
+                </div>
+
+            </section>
+
+            <section class="dashboard-heading">
+
+                <h1>NETWORK SECTIONS</h1>
+
+                <p>Explore the available network departments.</p>
+
+            </section>
+
+            <section class="sections-grid">
+
+                <a href="pages/market/index.html" class="section-card">
+                    <h3>BLACK MARKET</h3>
+                    <p>Underground marketplace.</p>
+                </a>
+
+                <a href="pages/messages/index.html" class="section-card">
+                    <h3>MESSAGES</h3>
+                    <p>Private network communications.</p>
+                </a>
+
+                <a href="pages/organizations/index.html" class="section-card">
+                    <h3>ORGANIZATIONS</h3>
+                    <p>Network organizations directory.</p>
+                </a>
+
+                <a href="pages/wanted/index.html" class="section-card">
+                    <h3>WANTED DATABASE</h3>
+                    <p>Wanted profiles and records.</p>
+                </a>
+
+                <a href="pages/contracts/index.html" class="section-card">
+                    <h3>CONTRACTS</h3>
+                    <p>Available roleplay contracts.</p>
+                </a>
+
+                <a href="pages/news/index.html" class="section-card">
+                    <h3>UNDERGROUND NEWS</h3>
+                    <p>Latest network updates.</p>
+                </a>
+
+                <a href="pages/members/index.html" class="section-card">
+                    <h3>MEMBERS DIRECTORY</h3>
+                    <p>Registered network members.</p>
+                </a>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script type="module">
+
+        import { auth, watchAuth, logout } from "./js/auth.js";
+        import {
+            isAdmin,
+            getUserData,
+            getAllMembers
+        } from "./js/database.js";
+
+        const adminLink = document.getElementById("adminSidebarLink");
+        const ordersLink = document.getElementById("ordersSidebarLink");
+
+        const accountRole = document.getElementById("accountRole");
+        const memberUsername = document.getElementById("memberUsername");
+
+        const registeredMembers = document.getElementById("registeredMembers");
+        const logoutButton = document.getElementById("logoutButton");
+
+        watchAuth(async (user) => {
+
+            if (!user) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            try {
+
+                const userData = await getUserData(user.uid);
+
+                if (!userData || userData.status !== "active") {
+                    await logout();
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                const admin = await isAdmin(user.uid);
+
+                memberUsername.textContent = userData.username;
+                accountRole.textContent = admin ? "ADMINISTRATOR" : "MEMBER";
+
+                adminLink.style.display = admin ? "block" : "none";
+                ordersLink.style.display = admin ? "block" : "none";
+
+                if (admin) {
+                    const members = await getAllMembers();
+                    registeredMembers.textContent = members.length;
+                }
+
+            } catch (error) {
+
+                console.error("Dashboard error:", error);
+
+                adminLink.style.display = "none";
+                ordersLink.style.display = "none";
+
+            }
+
+        });
+
+        logoutButton.addEventListener("click", async (event) => {
+
+            event.preventDefault();
+
+            try {
+                await logout();
+                window.location.href = "login.html";
+            } catch (error) {
+                console.error("Logout error:", error);
+                alert("Logout failed.");
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
+```

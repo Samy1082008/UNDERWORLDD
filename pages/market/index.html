@@ -1,0 +1,894 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BLACK MARKET | UNDERWORLD</title>
+
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/sections.css">
+
+    <style>
+        .market-category {
+            margin-top: 35px;
+        }
+
+        .market-category h2 {
+            margin-bottom: 18px;
+        }
+
+        .market-button {
+            border: 1px solid #8b2525;
+            background: #180d0d;
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .market-button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .report-button {
+            border-color: #b58a43;
+            background: #21190d;
+            margin-top: 8px;
+        }
+
+        .market-status {
+            display: inline-block;
+            color: #e0a34c;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .market-item {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .market-item strong {
+            color: #e4c17a;
+        }
+
+        .market-quantity {
+            width: 100%;
+            max-width: 180px;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #555;
+            background: #111;
+            color: white;
+        }
+
+        .market-message {
+            margin-top: 15px;
+            color: #e0a34c;
+        }
+
+        .order-status {
+            color: #e0a34c;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .market-notice {
+            margin: 18px 0;
+            padding: 15px;
+            text-align: center;
+            background: #18130c;
+            border: 1px solid #8b2525;
+            border-radius: 8px;
+            color: #e4c17a;
+        }
+
+        .available-status {
+            color: #65c987;
+        }
+
+        .equipment-note {
+            color: #e0a34c;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .report-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, .85);
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .report-modal.active {
+            display: flex;
+        }
+
+        .report-box {
+            width: 100%;
+            max-width: 450px;
+            background: #111;
+            border: 1px solid #8b2525;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, .7);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .report-box h2 {
+            color: #e4c17a;
+            margin-bottom: 10px;
+        }
+
+        .report-box p {
+            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .report-box label {
+            display: block;
+            margin: 13px 0 7px;
+            color: #ddd;
+        }
+
+        .report-box input,
+        .report-box textarea {
+            width: 100%;
+            padding: 11px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            background: #080808;
+            color: white;
+            font: inherit;
+        }
+
+        .report-box textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .report-actions button {
+            flex: 1;
+        }
+
+        .report-cancel {
+            background: #292929;
+            border-color: #555;
+        }
+
+        .report-error {
+            color: #e05b5b;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .report-success {
+            color: #65c987;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<main class="section-page">
+
+    <header class="section-header">
+        <div>
+            <span class="section-tag">UNDERWORLD NETWORK</span>
+            <h1>BLACK MARKET</h1>
+            <p>السوق الخيالي — عالم داخل THE LEGEND ROLEPLAY</p>
+        </div>
+
+        <a class="section-back" href="../../dashboard.html">
+            العودة للرئيسية
+        </a>
+    </header>
+
+    <section class="section-container">
+
+        <div class="market-notice">
+            المعدات القتالية معروضة لأغراض قصصية داخل عالم الرول بلاي فقط،
+            ولا تتوفر طلبات أو عمليات شراء لها عبر الموقع.
+        </div>
+
+        <div class="section-toolbar">
+            <h2>العناصر المتاحة</h2>
+
+            <input
+                type="search"
+                id="marketSearch"
+                placeholder="ابحث عن عنصر..."
+            >
+        </div>
+
+        <!-- العناصر العامة -->
+
+        <section class="market-category">
+
+            <h2>العناصر العامة</h2>
+
+            <div class="section-grid" id="marketGrid">
+
+                <article class="section-item market-item">
+
+                    <span class="section-tag">RP ITEM</span>
+                    <h3>ملف هوية مزيف</h3>
+                    <p>عنصر قصصي للاستخدام ضمن أحداث الرول بلاي.</p>
+                    <strong>2,500$</strong>
+
+                    <label>الكمية</label>
+
+                    <input
+                        class="market-quantity"
+                        type="number"
+                        min="1"
+                        max="10"
+                        step="1"
+                        value="1"
+                        id="quantity-identity"
+                    >
+
+                    <button
+                        class="market-button order-button"
+                        data-item="ملف هوية مزيف"
+                        data-quantity="quantity-identity">
+                        إرسال طلب
+                    </button>
+
+                    <span class="order-status"></span>
+
+                </article>
+
+                <article class="section-item market-item">
+
+                    <span class="section-tag">RP ITEM</span>
+                    <h3>حقيبة غامضة</h3>
+                    <p>عنصر خيالي للمهمات والسيناريوهات.</p>
+                    <strong>4,000$</strong>
+
+                    <label>الكمية</label>
+
+                    <input
+                        class="market-quantity"
+                        type="number"
+                        min="1"
+                        max="10"
+                        step="1"
+                        value="1"
+                        id="quantity-bag"
+                    >
+
+                    <button
+                        class="market-button order-button"
+                        data-item="حقيبة غامضة"
+                        data-quantity="quantity-bag">
+                        إرسال طلب
+                    </button>
+
+                    <span class="order-status"></span>
+
+                </article>
+
+                <article class="section-item market-item">
+
+                    <span class="section-tag">RP ITEM</span>
+                    <h3>وثائق سرية</h3>
+                    <p>مستندات خيالية مرتبطة بأحداث المدينة.</p>
+                    <strong>1,500$</strong>
+
+                    <label>الكمية</label>
+
+                    <input
+                        class="market-quantity"
+                        type="number"
+                        min="1"
+                        max="10"
+                        step="1"
+                        value="1"
+                        id="quantity-documents"
+                    >
+
+                    <button
+                        class="market-button order-button"
+                        data-item="وثائق سرية"
+                        data-quantity="quantity-documents">
+                        إرسال طلب
+                    </button>
+
+                    <span class="order-status"></span>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- قسم الممنوعات -->
+
+        <section class="market-category">
+
+            <h2>قسم الممنوعات</h2>
+
+            <div class="section-grid">
+
+                <article class="section-item market-item">
+                    <span class="section-tag">RP ITEM</span>
+                    <h3>بودرة</h3>
+                    <span class="market-status">يتوفر قريباً</span>
+                </article>
+
+                <article class="section-item market-item">
+                    <span class="section-tag">RP ITEM</span>
+                    <h3>حبوب</h3>
+                    <span class="market-status">يتوفر قريباً</span>
+                </article>
+
+                <article class="section-item market-item">
+                    <span class="section-tag">RP ITEM</span>
+                    <h3>نبتة حشيش</h3>
+                    <span class="market-status">يتوفر قريباً</span>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- قسم المعدات -->
+
+        <section class="market-category">
+
+            <h2>قسم المعدات</h2>
+
+            <div class="section-grid">
+
+                <article class="section-item market-item">
+
+                    <span class="section-tag">RP EQUIPMENT</span>
+
+                    <h3>
+                        UZI
+                        <small class="equipment-note">— عرض قصصي فقط</small>
+                    </h3>
+
+                    <p>
+                        عنصر ضمن محتوى عالم الرول بلاي.
+                    </p>
+
+                    <span class="market-status available-status">
+                        متوفر داخل السيناريو
+                    </span>
+
+                    <button
+                        class="market-button report-button"
+                        data-report-item="UZI">
+                        إرسال بلاغ إداري
+                    </button>
+
+                </article>
+
+                <article class="section-item market-item">
+
+                    <span class="section-tag">RP EQUIPMENT</span>
+
+                    <h3>
+                        كلاشنكوف
+                        <small class="equipment-note">— عرض قصصي فقط</small>
+                    </h3>
+
+                    <span class="market-status">غير متوفر</span>
+
+                </article>
+
+                <article class="section-item market-item">
+
+                    <span class="section-tag">RP EQUIPMENT</span>
+
+                    <h3>
+                        شوتغن
+                        <small class="equipment-note">— عرض قصصي فقط</small>
+                    </h3>
+
+                    <span class="market-status">غير متوفر</span>
+
+                </article>
+
+                <article class="section-item market-item">
+
+                    <span class="section-tag">RP EQUIPMENT</span>
+
+                    <h3>
+                        سيفورات
+                        <small class="equipment-note">— عرض قصصي فقط</small>
+                    </h3>
+
+                    <span class="market-status">غير متوفر</span>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <p class="section-note">
+            جميع العناصر والأسعار تجريبية وخاصة بعالم الرول بلاي فقط.
+        </p>
+
+        <p class="market-message" id="marketMessage"></p>
+
+    </section>
+
+</main>
+``````html
+<!-- نافذة البلاغ الإداري -->
+
+<div class="report-modal" id="reportModal">
+
+    <div class="report-box">
+
+        <h2>إرسال بلاغ إداري</h2>
+
+        <p>
+            هذه النافذة مخصصة للتوثيق الإداري وإرسال الملاحظات فقط،
+            ولا تُستخدم لطلب شراء أو توفير أي عنصر.
+        </p>
+
+        <form id="reportForm">
+
+            <label>العنصر</label>
+
+            <input
+                type="text"
+                id="reportItem"
+                readonly
+            >
+
+            <label>موضوع البلاغ</label>
+
+            <input
+                type="text"
+                id="reportSubject"
+                minlength="3"
+                maxlength="100"
+                placeholder="اكتب موضوع البلاغ..."
+                required
+            >
+
+            <label>تفاصيل البلاغ</label>
+
+            <textarea
+                id="reportDetails"
+                minlength="5"
+                maxlength="1000"
+                placeholder="اشرح للإدارة سبب البلاغ..."
+                required
+            ></textarea>
+
+            <div class="report-actions">
+
+                <button
+                    type="submit"
+                    class="market-button"
+                    id="sendReportButton">
+                    إرسال البلاغ
+                </button>
+
+                <button
+                    type="button"
+                    class="market-button report-cancel"
+                    id="closeReportButton">
+                    إغلاق
+                </button>
+
+            </div>
+
+            <div id="reportFeedback"></div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script type="module">
+
+    import { watchAuth } from "../../js/auth.js";
+
+    import {
+        createPrivateOrder,
+        getUserData
+    } from "../../js/database.js";
+
+    import { app } from "../../js/firebase.js";
+
+    import {
+        getFirestore,
+        collection,
+        addDoc,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+
+    const db = getFirestore(app);
+
+    const search = document.getElementById("marketSearch");
+
+    const items = document.querySelectorAll(".section-item");
+
+    const orderButtons = document.querySelectorAll(".order-button");
+
+    const reportButtons = document.querySelectorAll(".report-button");
+
+    const marketMessage = document.getElementById("marketMessage");
+
+    const reportModal = document.getElementById("reportModal");
+
+    const reportForm = document.getElementById("reportForm");
+
+    const reportItem = document.getElementById("reportItem");
+
+    const reportSubject = document.getElementById("reportSubject");
+
+    const reportDetails = document.getElementById("reportDetails");
+
+    const reportFeedback = document.getElementById("reportFeedback");
+
+    const sendReportButton = document.getElementById("sendReportButton");
+
+    const closeReportButton = document.getElementById("closeReportButton");
+
+
+    let currentUser = null;
+
+    let selectedReportItem = "";
+
+
+    // متابعة تسجيل الدخول
+
+    watchAuth((user) => {
+
+        currentUser = user;
+
+        orderButtons.forEach(button => {
+            button.disabled = !user;
+        });
+
+        reportButtons.forEach(button => {
+            button.disabled = !user;
+        });
+
+        if (!user) {
+            marketMessage.textContent =
+                "يرجى تسجيل الدخول لإرسال الطلبات والبلاغات.";
+        } else {
+            marketMessage.textContent = "";
+        }
+
+    });
+
+
+    // البحث عن العناصر
+
+    search.addEventListener("input", function () {
+
+        const value = this.value.toLowerCase();
+
+        items.forEach(item => {
+
+            item.style.display =
+                item.innerText.toLowerCase().includes(value)
+                ? "flex"
+                : "none";
+
+        });
+
+    });
+
+
+    // إرسال الطلبات العادية للعناصر العامة
+
+    orderButtons.forEach(button => {
+
+        button.addEventListener("click", async function () {
+
+            const status = this.parentElement.querySelector(".order-status");
+
+            const quantityInput = document.getElementById(
+                this.dataset.quantity
+            );
+
+            const itemName = this.dataset.item;
+
+            const quantity = Number(quantityInput.value);
+
+
+            if (!currentUser) {
+                status.textContent = "يرجى تسجيل الدخول أولاً.";
+                return;
+            }
+
+
+            if (
+                !Number.isInteger(quantity) ||
+                quantity < 1 ||
+                quantity > 10
+            ) {
+                status.textContent =
+                    "الكمية يجب أن تكون بين 1 و10.";
+
+                return;
+            }
+
+
+            this.disabled = true;
+
+            this.textContent = "جاري إرسال الطلب...";
+
+            status.textContent = "";
+
+
+            try {
+
+                await createPrivateOrder(
+                    currentUser.uid,
+                    itemName,
+                    quantity
+                );
+
+                status.textContent =
+                    "تم إرسال الطلب بنجاح.";
+
+                status.style.color = "#65c987";
+
+                quantityInput.disabled = true;
+
+                this.textContent = "تم إرسال الطلب";
+
+            } catch (error) {
+
+                console.error("Order error:", error);
+
+                status.textContent =
+                    "تعذر إرسال الطلب. حاول مرة أخرى.";
+
+                status.style.color = "#e05b5b";
+
+                this.disabled = false;
+
+                this.textContent = "إرسال طلب";
+
+            }
+
+        });
+
+    });
+
+
+    // فتح نافذة البلاغ - UZI فقط
+
+    reportButtons.forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            if (!currentUser) {
+                marketMessage.textContent =
+                    "يرجى تسجيل الدخول أولاً.";
+                return;
+            }
+
+            selectedReportItem = this.dataset.reportItem;
+
+            reportItem.value = selectedReportItem;
+
+            reportSubject.value = "";
+
+            reportDetails.value = "";
+
+            reportFeedback.textContent = "";
+
+            reportFeedback.className = "";
+
+            sendReportButton.disabled = false;
+
+            sendReportButton.textContent = "إرسال البلاغ";
+
+            reportModal.classList.add("active");
+
+        });
+
+    });
+
+
+    // إغلاق النافذة
+
+    closeReportButton.addEventListener("click", () => {
+        reportModal.classList.remove("active");
+    });
+
+
+    reportModal.addEventListener("click", (event) => {
+
+        if (event.target === reportModal) {
+            reportModal.classList.remove("active");
+        }
+
+    });
+
+
+    // إرسال البلاغ الإداري
+
+    reportForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        if (!currentUser) {
+            reportFeedback.textContent =
+                "يرجى تسجيل الدخول أولاً.";
+            reportFeedback.className = "report-error";
+            return;
+        }
+
+        // السماح ببلاغ UZI فقط
+
+        if (selectedReportItem !== "UZI") {
+            reportFeedback.textContent =
+                "هذا العنصر غير متاح للبلاغ.";
+            reportFeedback.className = "report-error";
+            return;
+        }
+
+        const subject = reportSubject.value.trim();
+
+        const details = reportDetails.value.trim();
+
+
+        if (subject.length < 3 || subject.length > 100) {
+            reportFeedback.textContent =
+                "موضوع البلاغ يجب أن يكون بين 3 و100 أحرف.";
+            reportFeedback.className = "report-error";
+            return;
+        }
+
+
+        if (details.length < 5 || details.length > 1000) {
+            reportFeedback.textContent =
+                "تفاصيل البلاغ يجب أن تكون بين 5 و1000 حرف.";
+            reportFeedback.className = "report-error";
+            return;
+        }
+
+
+        sendReportButton.disabled = true;
+
+        sendReportButton.textContent = "جاري الإرسال...";
+
+        reportFeedback.textContent = "";
+
+
+        try {
+
+            const userData = await getUserData(currentUser.uid);
+
+            if (!userData) {
+                throw new Error("USER_DATA_NOT_FOUND");
+            }
+
+            if (userData.status !== "active") {
+                throw new Error("ACCOUNT_NOT_ACTIVE");
+            }
+
+            const username = userData.username;
+
+            if (!username) {
+                throw new Error("USERNAME_NOT_FOUND");
+            }
+
+
+            await addDoc(collection(db, "private_orders"), {
+
+                userId: currentUser.uid,
+
+                username: username,
+
+                itemName: "UZI",
+
+                quantity: 1,
+
+                totalPrice: 0,
+
+                status: "report",
+
+                reportType: "unavailable_item_report",
+
+                subject: subject,
+
+                details: details,
+
+                createdAt: serverTimestamp()
+
+            });
+
+
+            reportFeedback.textContent =
+                "تم إرسال البلاغ بنجاح إلى الإدارة.";
+
+            reportFeedback.className = "report-success";
+
+            sendReportButton.textContent = "تم الإرسال";
+
+
+            setTimeout(() => {
+                reportModal.classList.remove("active");
+            }, 1500);
+
+
+        } catch (error) {
+
+            console.error("Report error:", error);
+
+            if (error.code === "permission-denied") {
+
+                reportFeedback.textContent =
+                    "رفضت قواعد Firestore إرسال البلاغ. تحقق من صلاحيات قاعدة البيانات.";
+
+            } else if (error.message === "ACCOUNT_NOT_ACTIVE") {
+
+                reportFeedback.textContent =
+                    "حسابك غير نشط.";
+
+            } else if (error.message === "USER_DATA_NOT_FOUND") {
+
+                reportFeedback.textContent =
+                    "لم يتم العثور على بيانات حسابك.";
+
+            } else if (error.message === "USERNAME_NOT_FOUND") {
+
+                reportFeedback.textContent =
+                    "اسم المستخدم غير موجود في قاعدة البيانات.";
+
+            } else {
+
+                reportFeedback.textContent =
+                    "تعذر إرسال البلاغ. تحقق من بيانات الحساب واتصال Firebase.";
+
+            }
+
+            reportFeedback.className = "report-error";
+
+            sendReportButton.disabled = false;
+
+            sendReportButton.textContent = "إرسال البلاغ";
+
+        }
+
+    });
+
+</script>
+
+<script type="module" src="../../js/protect.js"></script>
+
+</body>
+</html>
+```

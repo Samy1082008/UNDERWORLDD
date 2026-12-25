@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONTRACTS | UNDERWORLD</title>
+
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/sections.css">
+</head>
+
+<body>
+
+    <main class="section-page">
+
+        <header class="section-header">
+            <div>
+                <span class="section-tag">MISSION DATABASE</span>
+                <h1>CONTRACTS</h1>
+                <p>لوحة العقود والمهام داخل THE LEGEND ROLEPLAY</p>
+            </div>
+
+            <a class="section-back" href="../../dashboard.html">
+                العودة للرئيسية
+            </a>
+        </header>
+
+        <section class="section-container">
+
+            <div class="section-toolbar">
+                <h2>العقود المتاحة</h2>
+                <input
+                    type="search"
+                    id="contractSearch"
+                    placeholder="ابحث عن عقد..."
+                >
+            </div>
+
+            <div class="section-grid">
+
+                <article class="section-item">
+                    <span class="section-tag">AVAILABLE</span>
+                    <h3>ملف المدينة الغامض</h3>
+                    <p>مهمة تحقيق خيالية تعتمد على جمع الأدلة وحل الألغاز.</p>
+                    <strong>المكافأة: 5,000$</strong>
+                </article>
+
+                <article class="section-item">
+                    <span class="section-tag">IN PROGRESS</span>
+                    <h3>أسرار الميناء</h3>
+                    <p>سيناريو قصصي لاستكشاف أحداث غامضة في الميناء.</p>
+                    <strong>الحالة: قيد التنفيذ</strong>
+                </article>
+
+                <article class="section-item">
+                    <span class="section-tag">COMPLETED</span>
+                    <h3>الرسالة المجهولة</h3>
+                    <p>ملف قصصي تجريبي تم إغلاقه.</p>
+                    <strong>الحالة: مكتمل</strong>
+                </article>
+
+            </div>
+
+            <p class="section-note">
+                العقود والمكافآت خيالية ولا تمثل معاملات حقيقية.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script>
+        const search = document.getElementById("contractSearch");
+        const items = document.querySelectorAll(".section-item");
+
+        search.addEventListener("input", function () {
+            const value = this.value.toLowerCase();
+
+            items.forEach(item => {
+                item.style.display =
+                    item.innerText.toLowerCase().includes(value)
+                    ? "block"
+                    : "none";
+            });
+        });
+    </script>
+
+    <!-- حماية واجهة الصفحة -->
+    <script type="module" src="../../js/protect.js"></script>
+
+</body>
+</html>

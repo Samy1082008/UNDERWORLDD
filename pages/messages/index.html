@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NETWORK CHAT | UNDERWORLD</title>
+
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/sections.css">
+
+    <style>
+        .chat-panel {
+            margin-top: 25px;
+            padding: 20px;
+            background: #101010;
+            border: 1px solid #292929;
+            border-radius: 12px;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .chat-search {
+            width: 100%;
+            max-width: 280px;
+            padding: 12px;
+            background: #080808;
+            border: 1px solid #333;
+            border-radius: 7px;
+            color: white;
+            outline: none;
+        }
+
+        .chat-messages {
+            height: 430px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            padding: 15px;
+            background: #080808;
+            border: 1px solid #252525;
+            border-radius: 8px;
+        }
+
+        .chat-message {
+            max-width: 85%;
+            padding: 13px 16px;
+            background: #191919;
+            border: 1px solid #303030;
+            border-radius: 9px;
+            align-self: flex-start;
+            overflow-wrap: anywhere;
+        }
+
+        .chat-message.own {
+            align-self: flex-end;
+            background: #281114;
+            border-color: #542027;
+        }
+
+        .chat-message-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chat-sender {
+            color: #ff858d;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .chat-time {
+            color: #777;
+            font-size: 10px;
+        }
+
+        .chat-text {
+            color: #eee;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            background: #080808;
+            border: 1px solid #333;
+            border-radius: 7px;
+            color: white;
+            outline: none;
+        }
+
+        .chat-input:focus,
+        .chat-search:focus {
+            border-color: #8b1018;
+        }
+
+        .chat-send {
+            padding: 0 25px;
+            background: #68151c;
+            color: white;
+            border: 1px solid #8b2029;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .chat-send:hover {
+            background: #8b2029;
+        }
+
+        .chat-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .chat-status {
+            padding: 12px;
+            color: #999;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .chat-online {
+            color: #75c98b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .chat-panel {
+                padding: 12px;
+            }
+
+            .chat-messages {
+                height: 380px;
+            }
+
+            .chat-form {
+                flex-direction: column;
+            }
+
+            .chat-send {
+                padding: 13px;
+            }
+
+            .chat-message {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+
+<body style="visibility:hidden;">
+
+    <main class="section-page">
+
+        <header class="section-header">
+            <div>
+                <span class="section-tag">PRIVATE NETWORK</span>
+                <h1>NETWORK CHAT</h1>
+                <p>مركز التواصل بين أعضاء UNDERWORLD</p>
+            </div>
+
+            <a class="section-back" href="../../dashboard.html">
+                العودة للرئيسية
+            </a>
+        </header>
+
+        <section class="section-container">
+
+            <div class="section-toolbar">
+                <h2>المحادثة العامة</h2>
+                <span class="chat-online">NETWORK ROOM</span>
+            </div>
+
+            <section class="chat-panel">
+
+                <div class="chat-header">
+                    <div>
+                        <span class="section-tag">GLOBAL CHANNEL</span>
+                        <h2>UNDERWORLD COMMUNITY</h2>
+                        <p>المحادثة العامة للأعضاء المسجلين</p>
+                    </div>
+
+                    <input
+                        type="search"
+                        id="chatSearch"
+                        class="chat-search"
+                        placeholder="ابحث في الرسائل..."
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div
+                    id="chatMessages"
+                    class="chat-messages"
+                    aria-live="polite"
+                >
+                    <p class="chat-status">جاري الاتصال...</p>
+                </div>
+
+                <form id="chatForm" class="chat-form">
+
+                    <input
+                        type="text"
+                        id="chatInput"
+                        class="chat-input"
+                        maxlength="1000"
+                        placeholder="اكتب رسالتك هنا..."
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button
+                        type="submit"
+                        id="sendButton"
+                        class="chat-send"
+                    >
+                        إرسال
+                    </button>
+
+                </form>
+
+                <p id="chatStatus" class="chat-status">
+                    جاري تحميل المحادثة...
+                </p>
+
+            </section>
+
+            <p class="section-note">
+                هذه محادثة جماعية داخل شبكة الرول بلاي.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script type="module">
+
+        import { auth } from "../../js/auth.js";
+
+        import { getUserData } from "../../js/database.js";
+
+        import {
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            query,
+            orderBy,
+            limit,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+        import { app } from "../../js/firebase.js";
+
+        const db = getFirestore(app);
+
+        const messagesContainer = document.getElementById("chatMessages");
+        const chatForm = document.getElementById("chatForm");
+        const chatInput = document.getElementById("chatInput");
+        const chatSearch = document.getElementById("chatSearch");
+        const sendButton = document.getElementById("sendButton");
+        const chatStatus = document.getElementById("chatStatus");
+
+        let currentUser = null;
+        let currentUsername = "";
+        let messages = [];
+        let unsubscribeMessages = null;
+        let sending = false;
+
+        function formatDate(timestamp) {
+
+            if (!timestamp) return "الآن";
+
+            const date = timestamp.toDate
+                ? timestamp.toDate()
+                : new Date(timestamp);
+
+            if (Number.isNaN(date.getTime())) return "غير متوفر";
+
+            return new Intl.DateTimeFormat("ar-JO", {
+                hour: "2-digit",
+                minute: "2-digit",
+                day: "numeric",
+                month: "short",
+                timeZone: "Asia/Amman"
+            }).format(date);
+
+        }
+
+        function renderMessages() {
+
+            messagesContainer.replaceChildren();
+
+            const search = chatSearch.value.trim().toLowerCase();
+
+            const filtered = messages.filter(message => {
+
+                const text = (message.text || "").toLowerCase();
+                const username = (message.senderName || "").toLowerCase();
+
+                return text.includes(search) || username.includes(search);
+
+            });
+
+            if (filtered.length === 0) {
+
+                const empty = document.createElement("p");
+
+                empty.className = "chat-status";
+                empty.textContent = search
+                    ? "لا توجد نتائج."
+                    : "لا توجد رسائل بعد. ابدأ المحادثة.";
+
+                messagesContainer.appendChild(empty);
+
+                return;
+            }
+
+            filtered.forEach(message => {
+
+                const bubble = document.createElement("article");
+
+                bubble.className = "chat-message";
+
+                if (message.senderId === currentUser.uid) {
+                    bubble.classList.add("own");
+                }
+
+                const header = document.createElement("div");
+                header.className = "chat-message-header";
+
+                const sender = document.createElement("span");
+                sender.className = "chat-sender";
+                sender.textContent = message.senderName || "UNKNOWN";
+
+                const time = document.createElement("span");
+                time.className = "chat-time";
+                time.textContent = formatDate(message.createdAt);
+
+                const text = document.createElement("p");
+                text.className = "chat-text";
+                text.textContent = message.text || "";
+
+                header.append(sender, time);
+                bubble.append(header, text);
+
+                messagesContainer.appendChild(bubble);
+
+            });
+
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        }
+
+        function listenToMessages() {
+
+            const messagesQuery = query(
+                collection(db, "messages"),
+                orderBy("createdAt", "asc"),
+                limit(100)
+            );
+
+            unsubscribeMessages = onSnapshot(
+                messagesQuery,
+
+                snapshot => {
+
+                    messages = snapshot.docs.map(document => ({
+                        id: document.id,
+                        ...document.data()
+                    }));
+
+                    renderMessages();
+
+                    chatStatus.textContent =
+                        "متصل - " + messages.length + " رسالة محملة";
+
+                },
+
+                error => {
+
+                    console.error("Chat listener error:", error);
+
+                    chatStatus.textContent =
+                        "تعذر تحميل الرسائل. تحقق من قواعد Firestore.";
+
+                }
+            );
+
+        }
+
+        chatForm.addEventListener("submit", async event => {
+
+            event.preventDefault();
+
+            const text = chatInput.value.trim();
+
+            if (!text || !currentUser || sending) return;
+
+            if (text.length > 1000) {
+                chatStatus.textContent = "الرسالة طويلة جداً.";
+                return;
+            }
+
+            sending = true;
+            sendButton.disabled = true;
+
+            try {
+
+                await addDoc(collection(db, "messages"), {
+
+                    senderId: currentUser.uid,
+                    senderName: currentUsername,
+                    text: text,
+                    createdAt: serverTimestamp()
+
+                });
+
+                chatInput.value = "";
+                chatInput.focus();
+
+            } catch (error) {
+
+                console.error("Message send error:", error);
+
+                chatStatus.textContent =
+                    "فشل إرسال الرسالة. قد تحتاج قواعد Firestore إلى التحديث.";
+
+            } finally {
+
+                sending = false;
+                sendButton.disabled = false;
+
+            }
+
+        });
+
+        chatSearch.addEventListener("input", renderMessages);
+
+        onAuthStateChanged(auth, async user => {
+
+            if (!user) {
+                window.location.replace("../../login.html");
+                return;
+            }
+
+            try {
+
+                const userData = await getUserData(user.uid);
+
+                if (!userData || userData.status !== "active") {
+                    window.location.replace("../../login.html");
+                    return;
+                }
+
+                currentUser = user;
+                currentUsername = userData.username || "UNKNOWN";
+
+                document.body.style.visibility = "visible";
+
+                listenToMessages();
+
+            } catch (error) {
+
+                console.error("Chat authentication error:", error);
+
+                document.body.style.visibility = "visible";
+
+                chatStatus.textContent =
+                    "تعذر التحقق من الحساب.";
+
+            }
+
+        });
+
+        window.addEventListener("beforeunload", () => {
+
+            if (unsubscribeMessages) {
+                unsubscribeMessages();
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
